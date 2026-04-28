@@ -1,0 +1,31 @@
+name: Build VST3 Plugin
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Clona il repository
+        uses: actions/checkout@v3
+
+      - name: Scarica JUCE
+        run: git clone https://github.com/juce-framework/JUCE.git
+
+      - name: Setup CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Configura progetto
+        run: cmake -B build -S .
+
+      - name: Compila plugin
+        run: cmake --build build --config Release
+
+      - name: Carica il plugin VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartDelaySync-VST3
+          path: build/**/VST3/*.vst3
